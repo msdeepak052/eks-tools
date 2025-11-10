@@ -1,0 +1,43 @@
+# Global
+global:
+  region: {{ .Values.global.region | default "ap-south-1" }}
+  clusterName: {{ .Values.global.clusterName | default "deepak-eks" }}
+
+# AWS Load Balancer Controller
+aws-load-balancer-controller:
+  clusterName: deepak-eks
+  region: ap-south-1
+  serviceAccount:
+    create: false
+    name: aws-load-balancer-controller
+  podDisruptionBudget:
+    enabled: true
+
+# Cert-Manager (CRDs installed via Helm)
+cert-manager:
+  installCRDs: true
+  namespace: cert-manager
+  prometheus:
+    enabled: false
+
+# Prometheus & Grafana
+kube-prometheus-stack:
+  namespaceOverride: monitoring
+  grafana:
+    adminUser: admin
+    adminPassword: admin123
+    service:
+      type: LoadBalancer
+  prometheus:
+    service:
+      type: LoadBalancer
+
+# Argo CD
+argo-cd:
+  namespaceOverride: argocd
+  server:
+    service:
+      type: LoadBalancer
+  configs:
+    params:
+      server.insecure: true
